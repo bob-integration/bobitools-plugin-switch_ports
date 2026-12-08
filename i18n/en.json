@@ -1,0 +1,10 @@
+{
+  "plugin.switch_ports.is_2110_label": "ST 2110 switch",
+  "plugin.switch_ports.is_2110_hint": "carries ST 2110 flows",
+  "plugin.switch_ports.dash.col_2110": "2110",
+  "plugin.switch_ports.dash.badge_2110_title": "Switch carrying ST 2110 flows",
+  "plugin.switch_ports.dash.filter_2110_all": "2110: all",
+  "plugin.switch_ports.dash.filter_2110_yes": "2110 only",
+  "plugin.switch_ports.dash.filter_2110_no": "Non-2110",
+  "plugin.switch_ports.dash.sort_hint": "Sort on this column"
+}

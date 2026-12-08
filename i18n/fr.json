@@ -1,0 +1,10 @@
+{
+  "plugin.switch_ports.is_2110_label": "Switch 2110",
+  "plugin.switch_ports.is_2110_hint": "porte des flux ST 2110",
+  "plugin.switch_ports.dash.col_2110": "2110",
+  "plugin.switch_ports.dash.badge_2110_title": "Switch porteur de flux ST 2110",
+  "plugin.switch_ports.dash.filter_2110_all": "2110 : tous",
+  "plugin.switch_ports.dash.filter_2110_yes": "2110 uniquement",
+  "plugin.switch_ports.dash.filter_2110_no": "Hors 2110",
+  "plugin.switch_ports.dash.sort_hint": "Trier sur cette colonne"
+}

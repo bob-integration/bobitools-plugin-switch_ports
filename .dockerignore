@@ -1,0 +1,13 @@
+versions/
+*.bak
+__pycache__/
+*.pyc
+# L'UI est servie par l'app, pas par le conteneur — d'où l'exclusion d'origine. Mais l'écran
+# « Version terrain » livre les SOURCES en zip, et il ne peut livrer que ce que l'image
+# contient : les trois fichiers de page y entrent donc, pour cet usage-là seulement.
+page.*
+!page.html
+!page.js
+!page.css
+i18n/
+meta.json

@@ -1,0 +1,603 @@
+/* Pilotage de switch — styles (tokens de base.css). */
+/* Rôle métier « trunk » (port membre tagué) — couleur dédiée, orthogonale aux états
+   de lien (vert up / rouge off) ; même teinte que le badge « TRUNK » et la légende. */
+.sw-app { --port-trunk: oklch(0.62 0.19 300); }
+.sw-app { display: flex; flex-direction: column; gap: 12px; }
+
+/* Vue d'ensemble du parc (accueil) */
+.dash-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.dash-head h2 { margin-right: auto; }
+.dash-search { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: var(--radius-small); font: inherit; min-width: 260px; }
+/* Champ de recherche + croix d'effacement (apparaît dès qu'il y a du texte). */
+.dash-search-wrap { position: relative; display: inline-flex; align-items: center; }
+.dash-search-wrap .dash-search { padding-right: 28px; }
+.dash-search-clr { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; color: var(--text-muted); cursor: pointer; line-height: 1;
+    padding: 2px 4px; font-size: 0.95em; border-radius: var(--radius-small); }
+.dash-search-clr:hover { color: var(--text); }
+.dash-head select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 8px; border-radius: var(--radius-small); font: inherit; }
+.dash-tbl { width: 100%; }
+.dash-tbl tbody tr { cursor: pointer; }
+.dash-tbl tbody tr:hover { background: var(--bg-hover); }
+/* Nom = vrai <button> : accès clavier (Entrée/Espace), le click remonte vers tr.onclick.
+   Rendu comme du texte fort ; le clic souris sur la ligne reste géré par .dash-tbl tr. */
+.dash-open { background: none; border: 0; padding: 0; margin: 0; font: inherit;
+    color: var(--text-strong); font-weight: 600; cursor: pointer; text-align: left; }
+.dash-open:hover { color: var(--accent); }
+.dash-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.dash-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.78em; }
+.dash-pill.up { background: var(--status-running-bg); color: var(--status-running-fg); }
+.dash-pill.down { background: var(--status-stopped-bg); color: var(--status-stopped-fg); }
+.dash-pill.unk { background: var(--bg-soft); color: var(--text-muted); }
+.dash-pill.accent { background: var(--accent-soft); color: var(--accent); }
+.dash-pill.warn { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+.dash-pill.dash-2110 { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+/* En-têtes de colonnes triables (Parc). */
+.dash-tbl th.dash-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.dash-tbl th.dash-sort:hover { color: var(--text); }
+.dash-refresh { padding: 6px 10px; }
+.vsm-badge { display: inline-block; min-width: 1.6em; padding: 1px 7px; border-radius: 6px;
+  text-align: center; font-variant-numeric: tabular-nums; font-weight: 600;
+  background: var(--accent-soft); color: var(--accent); cursor: help; }
+
+/* Gabarits de configuration */
+.tpl-raw { margin-bottom: 10px; }
+.tpl-raw label { display: block; font-size: 0.84em; color: var(--text-muted); margin-bottom: 3px; }
+.tpl-raw textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: var(--radius-small); font-family: var(--font-mono); font-size: 0.84em; }
+#t-vlans input { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 4px 7px; border-radius: 3px; font: inherit; }
+#t-vlans .tv-name { width: 100%; }
+.tpl-switches { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border-soft);
+    border-radius: var(--radius-small); padding: 8px 10px; max-height: 220px; overflow-y: auto; }
+.tpl-swrow { display: flex; align-items: center; gap: 8px; font-size: 0.9em; }
+.tpl-prev { margin-bottom: 10px; }
+
+/* Topologie */
+.topo-svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto;
+    border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--bg-soft); }
+.topo-edge { stroke: var(--accent); stroke-width: 2; opacity: 0.8; }
+.topo-edge.manual { stroke: var(--text-muted); stroke-dasharray: 5 4; }
+.topo-elabel { fill: var(--text); font-size: 11px; text-anchor: middle; font-family: var(--font-mono); }
+.topo-eports { fill: var(--text-muted); font-size: 9px; text-anchor: middle; font-family: var(--font-mono); }
+.topo-node { cursor: pointer; }
+.topo-dot { stroke: var(--bg); stroke-width: 2; }
+.topo-dot.up { fill: var(--status-running-fg); }
+.topo-dot.down { fill: var(--status-stopped-fg); }
+.topo-dot.unk { fill: var(--text-muted); }
+.topo-node:hover .topo-dot { stroke: var(--accent); }
+.topo-nlabel { fill: var(--text); font-size: 12px; text-anchor: middle; font-weight: 600; }
+.topo-legend { margin: 8px 0 0; font-size: 0.8em; }
+.topo-addlink { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.topo-addlink select, .topo-addlink input { background: var(--bg-input); border: 1px solid var(--border);
+    color: var(--text); padding: 5px 8px; border-radius: var(--radius-small); font: inherit; }
+.topo-addlink input { width: 110px; }
+.sw-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw-bar select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: var(--radius-small); font: inherit; min-width: 200px; }
+.sw-spacer { flex: 1; }
+/* Adresse du switch ouvert, à côté du sélecteur. Deux gestes distincts et lisibles : l'adresse
+   OUVRE l'interface web de l'équipement, l'icône la COPIE. */
+.sw-host { display: inline-flex; align-items: center; gap: 2px;
+    font-family: var(--font-mono); font-size: 0.86em;
+    background: var(--bg-elev); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-small); }
+.sw-host[hidden] { display: none; }
+.sw-host-link { color: var(--text-muted); text-decoration: none; padding: 6px 4px 6px 9px; }
+.sw-host-link:hover { color: var(--accent); text-decoration: underline; }
+.sw-host-copy { background: transparent; border: none; color: var(--text-muted);
+    font: inherit; cursor: pointer; padding: 6px 8px 6px 4px; line-height: 1; }
+.sw-host-copy:hover { color: var(--text); }
+/* Ligne 2 « Outils » : poids visuel secondaire sous la barre par-switch. */
+.sw-bar-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: -2px; }
+.sw-tools-label { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); margin-right: 2px; }
+.sw-bar-tools .btn { font-size: 0.82em; }
+/* Mise en service : les trois étapes, chacune dans son bloc, avec le verdict de couverture
+   entre le gabarit et le plan — la vérification que l'ordre seul ne fait pas. */
+.com-etape { background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-4); margin: var(--space-3) 0; }
+.com-etape h4 { margin: 0 0 4px; color: var(--text-strong); font-size: 0.98em; }
+.com-etape h4 .muted { font-weight: 400; font-size: 0.86em; }
+.com-couv { margin-top: 8px; font-size: 0.88em; }
+.com-arm { display: block; margin-top: 10px; font-size: 0.9em; }
+.com-arm input { margin-right: 6px; }
+.com-ok { color: var(--status-running-fg); }
+.com-warn { color: var(--status-warning-fg); }
+
+/* Version terrain : une carte par système, et le mode d'emploi si rien n'est déposé. */
+.terrain-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3); margin: var(--space-3) 0; }
+.terrain-carte { background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-4); }
+.terrain-carte h4 { margin: 0 0 6px; color: var(--text-strong); font-size: 0.98em; }
+.terrain-carte .muted { font-size: 0.85em; }
+.terrain-vieux { margin-top: 8px; font-size: 0.84em; color: var(--status-warning-fg); }
+.terrain-code { background: var(--bg-input); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-small); padding: 10px 12px; margin: 8px 0;
+    font-family: var(--font-mono); font-size: 0.85em; overflow-x: auto; }
+.terrain-note { margin-top: 8px; font-size: 0.85em; color: var(--text-muted); }
+
+/* Groupe de sections : nomme le GESTE (« Comparer », « Revenir en arrière ») au-dessus
+   des objets qui le servent. Sans lui, l'onglet Configuration était une pile de quatre
+   tableaux dont rien ne disait lequel répondait à quelle question. */
+.sw-group-head { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 8px; }
+.sw-group-head:first-child { margin-top: 4px; }
+.sw-group-head h3 { margin: 0; font-size: 1.02em; color: var(--text-strong); }
+.sw-group-head span { font-size: 0.84em; color: var(--text-muted); }
+
+/* ── Menus d'outils ──────────────────────────────────────────────────────────
+   Cinq entrées plutôt que onze boutons à plat : le regroupement dit à quelle
+   famille appartient chaque écran. Le popup reprend la surface `--bg-elev` et
+   la bordure des cartes, pour rester dans le langage de l'app. */
+.sw-menu { position: relative; }
+.sw-menu-btn::after { content: ""; display: inline-block; width: 0; height: 0; margin-left: 6px;
+    vertical-align: 1px; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent;
+    border-top: 4px solid currentColor; opacity: 0.75; }
+.sw-menu-pop { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 220px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 5px; display: flex; flex-direction: column; gap: 1px; }
+.sw-menu-note { padding: 6px 9px 4px; font-size: 0.72em; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-muted); }
+.sw-menu-item { display: block; width: 100%; text-align: left; background: transparent; border: 0;
+    color: var(--text); font: inherit; font-size: 0.86em; padding: 7px 9px;
+    border-radius: var(--radius-small); cursor: pointer; }
+.sw-menu-item:hover { background: var(--bg-hover); color: var(--text-strong); }
+/* Entrée dont l'écran ne peut RIEN donner ici (ex. la découverte, dont la diffusion ne
+   traverse pas le conteneur) : visible mais éteinte, avec le motif au survol. La masquer
+   ferait croire à une fonction absente ; la laisser active ferait croire à une panne. */
+.sw-menu-item[disabled] { color: var(--text-muted); cursor: not-allowed; }
+.sw-menu-item[disabled]:hover { background: transparent; color: var(--text-muted); }
+.sw-menu-why { font-size: 0.82em; color: var(--status-warning-fg); margin-left: 6px; }
+.sw-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* ⚠ PIÈGE DE CASCADE, à connaître avant d'écrire `display:` sur un élément qu'on masque par
+   [hidden] : une règle d'AUTEUR bat toujours celle de l'agent utilisateur, donc `display: flex`
+   annule le `display: none` que la feuille par défaut du navigateur attache à [hidden], et
+   l'élément reste visible. Constaté sur les menus d'outils, tous dépliés en permanence.
+   Deux voisins avaient le même défaut, plus discret : le bloc « Inventaire (optionnel) » du
+   formulaire et la barre d'onglets, qui apparaissaient un instant avant que le JS ne les
+   remplisse. Le socle traite le cas de la même façon (cf. `.topo[hidden]` dans base.css). */
+.sw-menu-pop[hidden],
+.sw-form-grid[hidden],
+.sw-tabs[hidden] { display: none; }
+/* L'entrée dont un écran est ouvert : même mise en avant que l'ancien bouton actif. */
+.sw-menu-btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Outil courant : bouton mis en avant (même langage visuel que .sw-mode.active). */
+.sw-bar-tools .btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Supervision : en-têtes de colonnes triables + compteur filtré aligné à droite. */
+.sup-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.sup-sort:hover { color: var(--text); }
+.sup-count { margin-left: auto; }
+
+/* Formulaire d'inventaire */
+.sw-form { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px; background: var(--bg-elev); }
+/* ⚠ Une indication de saisie DOIT se distinguer d'une valeur réelle. Sans ça on la prend pour
+   un champ déjà rempli et on n'y touche pas — c'est arrivé sur l'identifiant, dont l'exemple
+   « admin » est aussi un identifiant plausible : l'opérateur croyait le champ renseigné.
+   Le socle atténue déjà les siennes (cf. `.form input::placeholder` dans base.css), mais ce
+   formulaire n'emploie pas cette classe. On reprend le même traitement, en plus marqué. */
+.sw-form-grid input::placeholder,
+.sw-form-grid select::placeholder {
+    color: var(--text-muted);
+    opacity: 0.45;
+    font-style: italic;
+}
+
+.sw-form-grid { display: grid; grid-template-columns: 130px 1fr; gap: 9px 12px; align-items: center; }
+.sw-form-grid label { color: var(--text-muted); font-size: 0.88em; }
+.sw-form-grid input[type=text], .sw-form-grid input[type=password], .sw-form-grid input[type=number],
+.sw-form-grid select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: var(--radius-small); font: inherit; }
+.sw-form-grid input[type=text], .sw-form-grid input[type=password] { width: 100%; }
+.f-inline { display: flex; align-items: center; gap: 8px; }
+.f-chk { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: 0.85em; }
+.sw-form-sep { grid-column: 1 / -1; margin-top: 6px; padding-top: 8px;
+    border-top: 1px solid var(--border-soft); color: var(--text-muted);
+    font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.04em; }
+/* Repli du bloc inventaire optionnel (divulgation progressive). */
+.sw-form-optoggle { background: none; border: 0; cursor: pointer; color: var(--text-muted);
+    font-family: inherit; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 10px 0 6px; margin-top: 6px; text-align: left; display: block; width: 100%;
+    border-top: 1px solid var(--border-soft); }
+.sw-form-optoggle:hover { color: var(--text); }
+.sw-form-optoggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.sw-form-optional { margin-top: 8px; }
+
+.sw-form-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.sw-hint { color: var(--text-muted); font-size: 0.82em; }
+.sw-hint code { background: var(--bg-soft); padding: 1px 5px; border-radius: 3px; }
+
+/* Onglets */
+.sw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-soft); }
+.sw-content { min-height: 260px; }
+
+/* Ports : en-tête (modèle + bascule de vue) */
+.sw-ports-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.sw-head-id { display: flex; flex-direction: column; gap: 2px; }
+.sw-model { font-family: var(--font-mono); color: var(--text); }
+.sw-place { color: var(--text-muted); font-size: 0.82em; }
+.sw-modes { margin-left: auto; display: flex; }
+.sw-mode { background: transparent; border: 1px solid var(--border-soft); color: var(--text-muted);
+    padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.82em; }
+.sw-mode:first-child { border-radius: var(--radius-small) 0 0 var(--radius-small); }
+.sw-mode:last-child { border-radius: 0 var(--radius-small) var(--radius-small) 0; border-left: none; }
+.sw-mode.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* Le détail/réglages passe SOUS le switch (plus de colonne droite étroite) */
+.sw-ports-body { display: flex; flex-direction: column; gap: 14px; }
+.sw-switch-view { min-width: 0; }
+/* Outils d'en-tête : fraîcheur du cache + refresh + console CLI */
+.sw-head-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sw-modes { margin-left: 12px; }
+.sw-fresh { font-size: 0.78em; color: var(--status-running-fg); white-space: nowrap; }
+.sw-fresh.stale { color: var(--text-muted); }
+
+/* Faceplate (face avant matériel) */
+.sw-face-panel { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius);
+    background: var(--bg-soft); border: 1px solid var(--border); overflow-x: auto; }
+.sw-face-access { display: flex; flex-direction: column; gap: 4px; }
+.sw-face-row { display: flex; gap: 4px; }
+.sw-face-uplinks { display: flex; gap: 4px; align-items: stretch; padding-left: 12px; border-left: 1px dashed var(--border); }
+/* Faceplate calé sur les port_blocks : un bloc = une grille rows×cols (cf. faceplateFromBlocks). */
+.sw-fb { flex-wrap: wrap; align-items: flex-start; }
+.sw-fb-block { display: grid; gap: 4px; align-content: start; }
+/* En grille, les uplinks sont sur plusieurs rangées : même HAUTEUR que l'accès (sinon le bloc
+   100G double de hauteur et le switch sort du 1U), juste plus larges (cage QSFP). Le 40px de
+   .sw-pport.uplink reste pour la disposition générique (uplinks sur une seule rangée étirée). */
+.sw-fb .sw-pport.uplink { width: 30px; height: 18px; }
+.sw-pport { width: 22px; height: 18px; border-radius: 2px; border: 1px solid var(--border);
+    background: var(--bg-elev); cursor: pointer; padding: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 0.58em; color: var(--text-muted); font-family: var(--font-mono); }
+.sw-pport.uplink { width: 30px; height: 40px; }
+.sw-pport.up { background: var(--status-running-fg); color: #06210f; border-color: transparent; }
+.sw-pport.down { background: var(--border); color: var(--text-muted); }
+.sw-pport.off { background: transparent; border-color: var(--status-stopped-fg); color: var(--status-stopped-fg); }
+.sw-pport.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sw-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 0.78em; color: var(--text-muted); }
+.sw-legend .d { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+.sw-legend .d.up { background: var(--status-running-fg); }
+.sw-legend .d.down { background: var(--border); }
+.sw-legend .d.off { border: 1px solid var(--status-stopped-fg); }
+.sw-legend .d.ul { background: var(--text-muted); }
+
+/* Liste (tuiles cliquables) */
+.sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
+.sw-port { text-align: left; border: 1px solid var(--border-soft); border-radius: var(--radius-small);
+    padding: 8px 10px; background: var(--bg-elev); cursor: pointer; color: var(--text);
+    display: flex; flex-direction: column; gap: 3px; font: inherit; }
+.sw-port:hover { border-color: var(--accent); }
+.sw-port.sel { outline: 2px solid var(--accent); }
+.sw-port.off { opacity: 0.55; }
+.sw-port .sw-name { font-family: var(--font-mono); font-size: 0.82em; display: flex; align-items: center; gap: 6px; }
+.sw-port .sw-meta { font-size: 0.74em; color: var(--text-muted); }
+.sw-port .sw-link { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--border); }
+.sw-port .sw-link.up { background: var(--status-running-fg); }
+.sw-port .sw-link.down { background: var(--status-stopped-fg); }
+
+/* Panneau de détail latéral */
+.sw-detail { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px; background: var(--bg-elev); }
+/* Détail en grille de cartes responsives (exploite la largeur sous le switch) */
+.sw-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; align-items: start; }
+.sw-detail-card { min-width: 0; }
+.sw-detail-card + .sw-detail-card { }
+.sw-card-title { font-size: 0.74em; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.04em; margin-bottom: 8px; }
+.sw-card-sub { font-size: 0.74em; color: var(--text-muted); margin: 8px 0 2px; }
+.sw-detail h4 { margin: 0 0 10px; font-family: var(--font-mono); }
+.sw-tag { font-size: 0.7em; padding: 1px 6px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); }
+.sw-kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0;
+    border-bottom: 1px solid var(--border-soft); font-size: 0.86em; }
+.sw-kv b.up { color: var(--status-running-fg); }
+.sw-kv b.down { color: var(--text-muted); }
+.sw-kv b.off { color: var(--status-stopped-fg); }
+.sw-inline { display: flex; gap: 6px; align-items: center; }
+.sw-inline input { background: var(--bg-input); border: 1px solid var(--border);
+    color: var(--text); padding: 3px 6px; border-radius: 3px; font: inherit; }
+.sw-inline .sw-vlan { width: 64px; }
+.sw-inline .sw-desc { width: 130px; }
+.sw-inline .btn { padding: 3px 8px; }
+.sw-detail-actions { margin-top: 12px; }
+.sw-detail-actions .btn { width: 100%; }
+
+/* Bloc PTP du port */
+.sw-ptp-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.sw-chk { display: flex; align-items: center; gap: 6px; font-size: 0.86em; }
+.sw-ptp-grid { display: grid; grid-template-columns: 1fr 78px; gap: 6px 8px; align-items: center;
+    margin: 8px 0; font-size: 0.82em; color: var(--text-muted); }
+.sw-ptp-grid input { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 3px 6px; border-radius: 3px; font: inherit; }
+.sw-ptp-box .btn { width: 100%; }
+
+/* Bloc config CLI (style code) */
+.sw-cfg-box { margin-top: 12px; }
+.sw-cfg-title { font-size: 0.74em; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.04em; margin-bottom: 4px; }
+.sw-cfg { background: var(--bg-soft); border: 1px solid var(--border-soft); border-radius: var(--radius-small);
+    padding: 10px 12px; margin: 0; font-family: var(--font-mono); font-size: 0.8em; line-height: 1.5;
+    color: var(--text); overflow-x: auto; white-space: pre; max-height: 320px; }
+
+/* Stats port (débit + transceiver/DOM) */
+.sw-stats-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sw-stats-title .sw-clear-cntr { text-transform: none; letter-spacing: 0; }
+.sw-dom { font-family: var(--font-mono); }
+.sw-dom.ok { color: var(--status-running-fg); }
+.sw-dom.warn { color: var(--status-warning-fg); }
+.sw-dom.alarm { color: var(--status-stopped-fg); }
+
+/* Carte CLI : pleine largeur, sous les autres cartes, en 2 sous-colonnes (extrait | commandes) */
+.sw-cli-card { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.sw-cli-card > .sw-card-title { grid-column: 1 / -1; }
+.sw-cli-cfg, .sw-cli-cmd { min-width: 0; }
+@media (max-width: 760px) {
+    .sw-cli-card { grid-template-columns: 1fr; }
+    /* Tables denses : défilement horizontal plutôt que débordement de page sur viewport étroit. */
+    .sw-tbl { display: block; overflow-x: auto; }
+}
+
+/* CLI custom (interface + console) */
+.sw-cli-sub { font-size: 0.74em; color: var(--text-muted); margin: 0 0 4px; }
+.sw-sub2 { font-size: 0.82em; color: var(--text-muted); }
+.sw-ifcli, .sw-con-cmd { width: 100%; box-sizing: border-box; background: var(--bg-input);
+    border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-small);
+    padding: 6px 8px; font-family: var(--font-mono); font-size: 0.8em; resize: vertical; }
+.sw-cli-card .sw-ifcli-run { width: 100%; margin-top: 6px; }
+.sw-cli-out { background: var(--bg-soft); border: 1px solid var(--border-soft); border-radius: var(--radius-small);
+    padding: 8px 10px; margin: 8px 0 0; font-family: var(--font-mono); font-size: 0.78em; line-height: 1.45;
+    color: var(--text); white-space: pre-wrap; overflow-x: auto; max-height: 280px; }
+.sw-cli-note { font-size: 0.74em; margin-top: 6px; }
+
+/* Console CLI modale */
+.sw-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex;
+    align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.sw-modal-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; width: min(680px, 100%); max-height: 86vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.sw-modal-sm { width: min(420px, 100%); }
+.sw-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+/* Mini-modale de saisie (uiPrompt) — remplace prompt() natif */
+.sw-prompt-lbl { display: block; font-size: 0.85em; color: var(--text-muted); margin: 2px 0 5px; }
+.sw-prompt-in { width: 100%; box-sizing: border-box; background: var(--bg-input); border: 1px solid var(--border);
+    color: var(--text); border-radius: var(--radius-small); padding: 8px 10px; font: inherit; }
+.sw-prompt-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sw-modal-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+
+/* PTP */
+.sw-clock { display: flex; gap: 20px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--border-soft);
+    border-radius: var(--radius); margin-bottom: 12px; background: var(--bg-elev); }
+.sw-clock .kv { display: flex; flex-direction: column; }
+.sw-clock .kv .k { font-size: 0.72em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.sw-clock .kv .v { font-family: var(--font-mono); }
+.sw-ptp-locked { color: var(--status-running-fg); font-weight: 600; }
+/* Formulaire de réglage d'horloge (onglet Horloge) */
+.sw-clock-form { max-width: 640px; }
+.sw-clk-modes { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; font-size: 0.9em; }
+.sw-clk-modes label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.sw-clk-fs { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 10px 12px; margin: 0 0 10px; }
+.sw-clk-fs legend { font-size: 0.78em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 4px; }
+.sw-clk-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.sw-clk-grid input[type=text], .sw-clk-grid input[type=number], .sw-clk-grid select, .sw-clk-grid input[type=datetime-local] {
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    border-radius: var(--radius-small); padding: 5px 8px; font-size: 0.86em; }
+.sw-clk-grid > label { font-size: 0.84em; color: var(--text-muted); }
+.sw-clk-actions { display: flex; gap: 10px; margin-top: 4px; }
+.sw-ptp-unlocked { color: var(--status-stopped-fg); font-weight: 600; }
+.sw-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--text-muted); }
+.sw-dot.up { background: var(--status-running-fg); }
+.sw-dot.down { background: var(--border); }
+.sw-dot.off { background: var(--status-stopped-fg); }
+
+/* Tables PoE */
+.sw-tbl { width: 100%; border-collapse: collapse; font-size: 0.86em; }
+.sw-tbl th, .sw-tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); }
+.sw-tbl th { color: var(--text-muted); }
+/* État vide : ce n'est pas un pis-aller mais l'endroit où l'on apprend à quoi sert la section —
+   sur la plupart des switchs, c'est le texte qu'on lit le plus souvent. Il se lit donc comme une
+   phrase, alignée à gauche, et non comme un message d'absence centré. */
+.sw-empty { color: var(--text-muted); padding: 14px 0; max-width: 78ch; line-height: 1.55; }
+.sw-empty b { color: var(--text); }
+
+/* Onglet Configs : sections, barres d'action, états, bandeaux */
+.sw-section { margin-top: 20px; }
+.sw-section:first-child { margin-top: 4px; }
+.sw-section-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.sw-section-head h4 { margin: 0; font-size: 0.95em; font-weight: 600; }
+.sw-section-sub { color: var(--text-muted); font-size: 0.85em; font-weight: 400; }
+.sw-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.sw-msg-error { padding: 10px 12px; border-radius: var(--radius-small); font-size: 0.9em;
+    background: var(--status-stopped-bg); border: 1px solid var(--status-stopped-fg); color: var(--status-stopped-fg); }
+.sw-spark { color: var(--accent); opacity: 0.85; vertical-align: middle; margin-left: 6px; }
+
+/* Vue Photo du modèle */
+.sw-photo { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 12px;
+    background: var(--bg-soft); text-align: center; }
+.sw-photo img { max-width: 100%; height: auto; border-radius: var(--radius-small); display: block; margin: 0 auto; }
+/* Zones cliquables sur la photo mappée.
+   padding:0 obligatoire : les .sw-zone (absolues) se calent sur la *padding-box* du
+   conteneur. Le padding:12px hérité de .sw-photo décalerait les zones par rapport à
+   l'image (rentrée dans la content-box) → on l'annule pour aligner exactement comme
+   l'éditeur (.map-stage, sans padding). */
+.sw-photo-map { position: relative; display: inline-block; max-width: 100%; padding: 0; }
+.sw-photo-map img { display: block; }
+.sw-zone { position: absolute; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 2px; padding: 0; cursor: pointer; background: transparent; transition: background .1s; }
+.sw-zone.up { background: rgba(63,185,80,0.45); border-color: rgba(63,185,80,0.9); }
+.sw-zone.down { background: rgba(180,180,180,0.12); border-color: rgba(170,170,170,0.55); }
+.sw-zone.off { background: rgba(248,81,73,0.22); border-color: rgba(248,81,73,0.85); }
+.sw-zone:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sw-zone.sel { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+
+/* Éditeur de mapping */
+.map-stage { position: relative; display: inline-block; max-width: 100%; border: 1px solid var(--border-soft);
+    border-radius: var(--radius); overflow: hidden; user-select: none; }
+.map-stage img { display: block; max-width: 100%; }
+.map-overlay { position: absolute; inset: 0; }
+.map-block { position: absolute; box-sizing: border-box; border: 2px solid var(--accent);
+    background: var(--accent-soft); cursor: move; }
+.map-block.active { border-color: var(--status-running-fg); box-shadow: 0 0 0 1px var(--status-running-fg); }
+.map-block-tag { position: absolute; top: -2px; left: -2px; background: var(--accent); color: var(--accent-fg, #fff);
+    font-size: 0.7em; padding: 0 4px; border-radius: 2px; }
+.map-resize { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; cursor: nwse-resize;
+    background: var(--accent); color: var(--accent-fg, #fff); font-size: 0.7em; display: flex; align-items: center; justify-content: center; }
+.map-cell { position: absolute; box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.7);
+    background: rgba(0,0,0,0.15); color: #fff; font-size: 0.6em; font-family: var(--font-mono);
+    display: flex; align-items: center; justify-content: center; pointer-events: none; text-shadow: 0 0 2px #000; }
+.map-forms { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.map-bform { padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: var(--radius-small);
+    font-size: 0.86em; cursor: pointer; }
+.map-bform.active { border-color: var(--accent); background: var(--accent-soft); }
+.map-bform input { width: 56px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 2px 5px; border-radius: 3px; font: inherit; }
+.map-bform select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 2px 5px; border-radius: 3px; font: inherit; }
+
+/* Gestion des modèles */
+.mdl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.mdl-thumb { max-height: 34px; max-width: 160px; border: 1px solid var(--border-soft); border-radius: 3px; vertical-align: middle; }
+.mdl-tag { display: inline-block; font-size: 0.66em; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .04em; padding: 1px 6px; border-radius: 999px; vertical-align: middle;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+.nbx-banner { margin: 8px 0 12px; padding: 8px 12px; border-radius: var(--radius-small);
+    background: var(--accent-soft); border: 1px solid var(--border-soft); font-size: 0.9em; }
+.nbx-ok { padding: 8px 12px; border-radius: var(--radius-small); background: var(--accent-soft);
+    border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+.nbx-banner.warn { background: var(--status-warning-bg);
+    border-color: color-mix(in oklab, var(--status-warning-fg) 40%, transparent); }
+.mdl-filter { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+.mdl-filter #mdl-search { flex: 1; min-width: 220px; }
+.mdl-filter #sup-search { flex: 1; min-width: 220px; }
+.mdl-filter input[type=search], .mdl-filter select,
+.mdl-filter input[type=datetime-local] { background: var(--bg-input); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 9px; border-radius: var(--radius-small); font: inherit; }
+/* Plage horaire (journal de supervision) : De [..] à [..] ✕ */
+.sup-range { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sup-range label { color: var(--text-muted); font-size: 0.85em; }
+.sup-range .sup-range-clr { padding: 4px 9px; }
+
+/* Sélecteur de colonnes du journal (afficher/masquer) : menu déroulant en superposition. */
+.sup-colmenu { position: relative; display: inline-block; }
+.sup-colmenu > summary { list-style: none; cursor: pointer; }
+.sup-colmenu > summary::-webkit-details-marker { display: none; }
+.sup-colmenu-pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 190px;
+    display: flex; flex-direction: column; gap: 1px; padding: 6px; background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: var(--radius-small); box-shadow: var(--shadow); }
+.sup-colmenu-pop label { display: flex; align-items: center; gap: 8px; padding: 5px 7px;
+    font-size: 0.86em; cursor: pointer; white-space: nowrap; border-radius: var(--radius-small); }
+.sup-colmenu-pop label:hover { background: var(--bg-hover); }
+.mdl-filter #mdl-count { margin-left: auto; font-size: 0.85em; white-space: nowrap; }
+.mdl-drop { min-width: 150px; min-height: 42px; display: flex; align-items: center; justify-content: center;
+    border: 1px dashed var(--border); border-radius: var(--radius-small); padding: 4px; cursor: pointer;
+    color: var(--text-muted); font-size: 0.76em; text-align: center; line-height: 1.3;
+    transition: border-color .15s, background .15s; }
+.mdl-drop:hover { border-color: var(--accent); color: var(--text); }
+.mdl-drop.drag { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.mdl-drop img { max-height: 34px; max-width: 170px; }
+.mdl-form { margin-top: 18px; border-top: 1px solid var(--border-soft); padding-top: 8px; }
+.mdl-grid { display: grid; grid-template-columns: 240px 1fr; gap: 8px 12px; align-items: center; max-width: 620px; }
+.mdl-grid label { color: var(--text-muted); font-size: 0.88em; }
+.mdl-grid input { background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: var(--radius-small); font: inherit; }
+
+/* Encart d'aide (échec NX-API → commandes à activer) */
+.sw-help { border: 1px solid var(--status-warning-fg); border-radius: var(--radius);
+    padding: 14px 16px; background: var(--status-warning-bg); }
+.sw-help-msg { font-weight: 600; color: var(--status-warning-fg); margin-bottom: 6px; }
+.sw-help-hint { color: var(--text); font-size: 0.9em; margin-bottom: 10px; }
+.sw-help-cmds { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-small); padding: 10px 12px; font-family: var(--font-mono);
+    font-size: 0.85em; line-height: 1.55; overflow-x: auto; margin: 0 0 10px; }
+.sw-help-actions { display: flex; gap: 8px; }
+
+/* Panneau trunk (cases des VLAN à autoriser) */
+.sw-trunk-panel { margin-top: 8px; }
+.sw-trunk-vlans { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto;
+    border: 1px solid var(--border-soft); border-radius: var(--radius-small); padding: 6px 8px; }
+.sw-trunk-vlans .sw-chk { font-size: 0.84em; }
+.sw-trunk-load { width: 100%; }
+
+/* Marqueur TRUNK (port membre tagué de plusieurs VLAN) — pastille de COIN violette,
+   orthogonale au remplissage d'état (vert up / rouge off) : reste visible quel que
+   soit l'état du lien et ne se fait pas recouvrir par le fond du port. Renforcée d'un
+   liseré violet (couleur seule, pas d'épaisseur en plus → pas de décalage de grille). */
+.sw-pport.trunk, .sw-port.trunk { position: relative; }
+.sw-pport.trunk::after, .sw-port.trunk::after, .sw-zone.trunk::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 7px; height: 7px; z-index: 3;
+    pointer-events: none; background: var(--port-trunk); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.sw-port.trunk::after { width: 9px; height: 9px; }
+.sw-pport.trunk { border-color: var(--port-trunk); }
+.sw-zone.trunk { box-shadow: inset 0 0 0 1px var(--port-trunk); }
+.sw-trunk-tag { font-size: 0.66em; font-weight: 600; letter-spacing: .04em; padding: 0 4px;
+    border-radius: 3px; background: color-mix(in oklab, var(--port-trunk) 18%, var(--bg-input));
+    color: var(--port-trunk); border: 1px solid var(--port-trunk); }
+/* Légende : même langage visuel (carré neutre + coin violet) que le marqueur des ports. */
+.sw-legend .d.trunk { position: relative; background: var(--border); }
+.sw-legend .d.trunk::after { content: ""; position: absolute; top: 0; right: 0; width: 5px; height: 5px;
+    background: var(--port-trunk); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+/* Âge d'un relevé dont la mesure ne revient plus (cf. `stale` côté serveur). Discret :
+   l'information utile est la valeur, l'âge n'est là que pour empêcher de la croire actuelle. */
+.mon-stale { font-size: 11px; color: var(--text-muted); font-style: italic; }
+
+/* Repli de mapping : le faceplate est juste, le mapping du modèle ne l'est pas (cf. blockPorts).
+   Avertir sans bloquer — l'outil reste utilisable, mais la dérive ne passe pas inaperçue. */
+.sw-map-warn { margin-top: 6px; font-size: 0.78em; color: var(--status-warning-fg); }
+
+/* Réglage du débit : la case et la liste sur une ligne, sous le débit constaté. La liste
+   reste visible quand l'auto-négociation est active — grisée plutôt que masquée, pour qu'on
+   voie ce que le port sait faire sans avoir à le décocher d'abord. */
+.sw-speed-row .sw-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw-auto { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sw-auto input[type="checkbox"] { all: revert; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.sw-speed { min-width: 9.5rem; }
+.sw-speed:disabled { opacity: 0.5; }
+
+/* ── Recette des pilotes ── */
+.rc { display: flex; flex-direction: column; gap: 18px; max-width: 1100px; }
+.rc-tete { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rc-tete h3 { margin: 0; }
+.rc-qui { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.rc-qui input { width: 200px; }
+.rc-bloc h4 { margin: 0 0 8px; }
+.rc-lancer { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+.rc-lancer select { min-width: 280px; }
+.rc-act { white-space: nowrap; text-align: right; }
+.rc-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85em; border: 1px solid var(--border); }
+.rc-ok { color: var(--status-running-fg); border-color: currentColor; }
+.rc-ko { color: var(--status-stopped-fg); border-color: currentColor; }
+.rc-bloque, .rc-encours { color: var(--status-warning-fg); border-color: currentColor; }
+.rc-groupe { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 8px 12px; margin-bottom: 10px; }
+.rc-groupe > summary { cursor: pointer; display: flex; gap: 12px; align-items: baseline; }
+.rc-prog { color: var(--text-muted); font-size: .9em; }
+.rc-test { border-left: 3px solid var(--border); padding: 8px 12px; margin: 10px 0; background: var(--bg-soft); border-radius: var(--radius-small); }
+.rc-st-ok { border-left-color: var(--status-running-fg); }
+.rc-st-ko { border-left-color: var(--status-stopped-fg); }
+.rc-st-bloque { border-left-color: var(--status-warning-fg); }
+.rc-titre { font-weight: 600; margin-bottom: 4px; }
+.rc-test ol { margin: 4px 0 6px 18px; padding: 0; }
+.rc-attendu { font-size: .95em; margin-bottom: 8px; }
+.rc-saisie { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.rc-saisie textarea { flex: 1 1 320px; min-height: 2.6em; }
+.rc-meta { color: var(--text-muted); font-size: .85em; margin-top: 6px; }
+.rc-vue { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+.rc-vue-tete { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.rc-item { border-top: 1px solid var(--border-soft); padding: 4px 0; }
+.rc-item > summary { cursor: pointer; }
+.rc-err > summary code { color: var(--status-stopped-fg); }
+.rc-pre { font-family: var(--font-mono); font-size: 12px; background: var(--bg-input); padding: 8px; border-radius: var(--radius-small);
+          max-height: 420px; overflow: auto; white-space: pre; }
+
+/* ── Pile (stack) : une face par membre ── */
+.sw-stk-membre { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 10px; }
+.sw-stk-actif { border-color: var(--accent); }
+.sw-stk-ko { border-color: var(--status-warning-fg); }
+.sw-stk-tete { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 6px; font-size: .9em; }
+.sw-stk-etat { color: var(--text-muted); }
+.sw-stk-ko .sw-stk-etat { color: var(--status-warning-fg); font-weight: 600; }
+.sw-stk-port { font-family: var(--font-mono); font-size: .85em; padding: 0 6px; border-radius: 999px; border: 1px solid currentColor; }
+.sw-stk-port.ok { color: var(--status-running-fg); }
+.sw-stk-port.ko { color: var(--status-stopped-fg); }
+.sw-stk-alerte { color: var(--status-warning-fg); border: 1px solid currentColor; border-radius: var(--radius-small); padding: 6px 10px; margin-bottom: 10px; }
+
+/* Écran affiché depuis la dernière lecture connue : on le dit, en couleur d'avertissement. */
+.sw-fresh.sw-stale { color: var(--status-warning-fg); font-weight: 600; }

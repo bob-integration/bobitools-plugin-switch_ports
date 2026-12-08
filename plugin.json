@@ -1,0 +1,361 @@
+{
+  "license": "GPL-3.0-or-later",
+  "type": "switch_ports",
+  "label": "Pilotage de switch",
+  "version": "0.105.1",
+  "runtime": "docker",
+  "ember": true,
+  "description": "Pilotage de switchs Cisco NX-OS (NX-API), Cisco Catalyst IOS/IOS-XE (SSH), Netgear M4xxx (SSH), MikroTik RouterOS v7 (REST) et SwOS, et toute marque en SNMP (lecture seule) : parc multi-switchs avec statut/emplacement/recherche, vue faceplate + photo mappée, ports (état/admin/VLAN), stats SFP/DOM, CLI custom, PTP, réglage d'horloge (local/NTP/PTP), PoE conditionnel. Cache + actualisation de fond. Switch simulé intégré. Conteneur Docker isolé.",
+  "badge": {
+    "label": "Switch",
+    "class": "tool-switch",
+    "oklch": "0.78 0.13 30"
+  },
+  "nav": {
+    "section": "reseau",
+    "label": "Réseau",
+    "order": 10
+  },
+  "ui": {
+    "page_html": "page.html",
+    "page_js": "page.js",
+    "page_css": "page.css"
+  },
+  "docker": {
+    "image": "bobitool-switch_ports:0.105.1",
+    "build": true,
+    "port": 8080,
+    "volume": "/data",
+    "env_settings": [
+      "mail_token",
+      "bt_app_url"
+    ]
+  },
+  "permissions": [
+    {
+      "id": "port.vlan",
+      "label": "Changer le VLAN d'un port",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "port.admin",
+      "label": "Activer / couper un port",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "port.desc",
+      "label": "Renommer un port (description)",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "port.trunk",
+      "label": "Modifier un trunk",
+      "description": "Un trunk est un uplink : le casser coupe le switch du réseau.",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "port.config",
+      "label": "Autres réglages d'un port",
+      "description": "Débit, PoE, PTP, remise à zéro des compteurs.",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "port.cli",
+      "label": "CLI sur un port",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "switch.config",
+      "label": "Configurer un switch",
+      "description": "CLI globale, horloge, adresse d'administration, plans de ports, profils, sauvegardes et restaurations, mise en service.",
+      "default_roles": [
+        "operator"
+      ]
+    },
+    {
+      "id": "switch.manage",
+      "label": "Gérer le parc",
+      "description": "Ajouter, modifier, supprimer ou importer des switchs ; modèles, gabarits, liens, NetBox, alertes, surveillances.",
+      "default_roles": [
+        "operator"
+      ]
+    }
+  ],
+  "acl": {
+    "resolve": "acl/resolve",
+    "resources": [
+      {
+        "key": "switch",
+        "label": "Switchs",
+        "choices": "switches"
+      },
+      {
+        "key": "port",
+        "label": "Ports",
+        "values_hint": "noms d'interface : ether1, Ethernet1/5…",
+        "attrs": [
+          {
+            "key": "position",
+            "label": "Positions",
+            "hint": "1-12, 24"
+          },
+          {
+            "key": "role",
+            "label": "Rôle dans le plan de ports",
+            "values": [
+              {
+                "id": "trunk",
+                "label": "Trunk (uplink)"
+              },
+              {
+                "id": "machine",
+                "label": "Machine"
+              },
+              {
+                "id": "patch",
+                "label": "Patch"
+              },
+              {
+                "id": "admin",
+                "label": "Administration"
+              },
+              {
+                "id": "access",
+                "label": "Accès"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "method": "POST",
+        "path": "switches/{switch}/test",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/clock/preview",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/port-plan/{plan}/diff",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/config-profile/{profile}/diff",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/provision/preview",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "templates/{template}/preview",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "status/refresh",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "topology/refresh",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "netbox/test",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "discover",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "models/export",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "recette/**",
+        "perm": null
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/vlan",
+        "perm": "port.vlan",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/admin",
+        "perm": "port.admin",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/desc",
+        "perm": "port.desc",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/trunk",
+        "perm": "port.trunk",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/speed",
+        "perm": "port.config",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/clear-counters",
+        "perm": "port.config",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/poe/port",
+        "perm": "port.config",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ptp/port",
+        "perm": "port.config",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ptp/cfg",
+        "perm": "port.config",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "switches/{switch}/ports/cli",
+        "perm": "port.cli",
+        "resource": {
+          "switch": "{switch}",
+          "port": "body.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "ember/set",
+        "perm_by": {
+          "field": "body.ref.field",
+          "map": {
+            "desc": "port.desc",
+            "vlan": "port.vlan",
+            "admin": "port.admin"
+          },
+          "default": "switch.config"
+        },
+        "resource": {
+          "switch": "body.ref.sid",
+          "port": "body.ref.port"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "swp08/connect",
+        "perm": "port.vlan",
+        "resource": {
+          "swp08_target": "body.target"
+        },
+        "expand": true
+      },
+      {
+        "method": "POST",
+        "path": "switches/export",
+        "perm": "switch.manage"
+      },
+      {
+        "method": "POST",
+        "path": "switches/import",
+        "perm": "switch.manage"
+      },
+      {
+        "method": "PUT",
+        "path": "switches/{switch}",
+        "perm": "switch.manage",
+        "resource": {
+          "switch": "{switch}"
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "switches/{switch}",
+        "perm": "switch.manage",
+        "resource": {
+          "switch": "{switch}"
+        }
+      },
+      {
+        "method": "*",
+        "path": "switches/{switch}/**",
+        "perm": "switch.config",
+        "resource": {
+          "switch": "{switch}"
+        }
+      },
+      {
+        "method": "*",
+        "path": "**",
+        "perm": "switch.manage"
+      }
+    ]
+  }
+}

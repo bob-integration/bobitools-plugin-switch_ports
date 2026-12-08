@@ -1,0 +1,136 @@
+<!-- Pilotage de switch — fragment monté par window.BTTools.switch_ports.mount(el, ctx).
+     Multi-switchs : sélecteur + inventaire, puis onglets Ports / PTP / PoE (conditionnel).
+     Toute la logique tourne dans le conteneur ; l'UI passe par ctx.api(...) (proxifié). -->
+<div class="sw-app">
+  <!-- Ligne 1 : contexte switch + actions par-switch, action primaire à droite. -->
+  <div class="sw-bar">
+    <button class="btn" id="sw-home" type="button" title="Vue d'ensemble du parc">Parc</button>
+    <select id="sw-select" title="Switch"></select>
+    <!-- L'adresse du switch ouvert : elle sert à tout (pinguer, ouvrir Winbox, vérifier ce que
+         l'inventaire annonce) et n'était lisible qu'en repassant par le Parc. -->
+    <span class="sw-host" id="sw-host" hidden>
+      <a class="sw-host-link" id="sw-host-link" target="_blank" rel="noopener noreferrer"></a>
+      <button class="sw-host-copy" id="sw-host-copy" type="button" title="Copier l'adresse">⧉</button>
+    </span>
+    <button class="btn" id="sw-test" type="button" title="Tester la connexion">Tester</button>
+    <button class="btn" id="sw-edit" type="button" title="Modifier">Modifier</button>
+    <button class="btn" id="sw-mgmt" type="button" title="Changer l'adresse d'administration">Adresse…</button>
+    <button class="btn btn-red" id="sw-del" type="button" title="Supprimer le switch">Supprimer</button>
+    <span class="sw-spacer"></span>
+    <button class="btn btn-green" id="sw-add" type="button">+ Ajouter un switch</button>
+  </div>
+  <!-- Ligne 2 : outils globaux (inventaire / topologie / NetBox), poids visuel secondaire. -->
+  <!-- Ligne 2 : cinq entrées qui disent leur métier, au lieu de onze boutons à plat.
+       Le regroupement suit la règle du modèle de configuration : ce qui existe SANS switch
+       (gabarits, plans de ports, façades) est de la bibliothèque ; le reste se range par usage. -->
+  <div class="sw-bar-tools" role="group" aria-label="Outils">
+    <span class="sw-tools-label">Outils</span>
+    <div class="sw-menu" data-menu="biblio">
+      <button class="btn sw-menu-btn" id="sw-m-biblio" type="button" aria-haspopup="true" aria-expanded="false">Bibliothèque</button>
+      <div class="sw-menu-pop" hidden>
+        <div class="sw-menu-note">Ce qui se transporte d'un switch à l'autre</div>
+        <button class="sw-menu-item" id="sw-templates" type="button">Gabarits VLAN</button>
+        <button class="sw-menu-item" id="sw-plans" type="button">Plans de ports</button>
+        <button class="sw-menu-item" id="sw-models" type="button">Modèles de façade</button>
+      </div>
+    </div>
+    <div class="sw-menu" data-menu="netbox">
+      <button class="btn sw-menu-btn" id="sw-m-netbox" type="button" aria-haspopup="true" aria-expanded="false">NetBox</button>
+      <div class="sw-menu-pop" hidden>
+        <button class="sw-menu-item" id="sw-drift" type="button">Drift NetBox</button>
+        <button class="sw-menu-item" id="sw-nbports" type="button">Ports ↔ NetBox</button>
+      </div>
+    </div>
+    <div class="sw-menu" data-menu="diag">
+      <button class="btn sw-menu-btn" id="sw-m-diag" type="button" aria-haspopup="true" aria-expanded="false">Diagnostic</button>
+      <div class="sw-menu-pop" hidden>
+        <button class="sw-menu-item" id="sw-connected" type="button">Connecté</button>
+        <button class="sw-menu-item" id="sw-topo" type="button">Topologie</button>
+        <button class="sw-menu-item" id="sw-events" type="button">Supervision</button>
+      </div>
+    </div>
+    <div class="sw-menu" data-menu="ctrl">
+      <button class="btn sw-menu-btn" id="sw-m-ctrl" type="button" aria-haspopup="true" aria-expanded="false">Contrôleur</button>
+      <div class="sw-menu-pop" hidden>
+        <button class="sw-menu-item" id="sw-slots" type="button">Slots VSM</button>
+      </div>
+    </div>
+    <div class="sw-menu" data-menu="outillage">
+      <button class="btn sw-menu-btn" id="sw-m-outillage" type="button" aria-haspopup="true" aria-expanded="false">Outillage</button>
+      <div class="sw-menu-pop" hidden>
+        <div class="sw-menu-note">Se servir de l'outil, ailleurs ou autrement</div>
+        <button class="sw-menu-item" id="sw-discover" type="button">Découvrir les équipements…</button>
+        <button class="sw-menu-item" id="sw-terrain" type="button">Version terrain (portable)…</button>
+        <button class="sw-menu-item" id="sw-recette" type="button">Recette des pilotes</button>
+      </div>
+    </div>
+    <div class="sw-menu" data-menu="inv">
+      <button class="btn sw-menu-btn" id="sw-m-inv" type="button" aria-haspopup="true" aria-expanded="false">Inventaire</button>
+      <div class="sw-menu-pop" hidden>
+        <button class="sw-menu-item" id="sw-export" type="button">Exporter l'inventaire</button>
+        <button class="sw-menu-item" id="sw-import" type="button">Importer un inventaire</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire d'inventaire (ajout / édition) -->
+  <form class="sw-form" id="sw-form" hidden>
+    <div class="sw-form-grid">
+      <label for="f-name">Nom</label><input type="text" id="f-name" placeholder="ex. core-nexus-1">
+      <label for="f-transport">Vendeur</label>
+      <select id="f-transport">
+        <option value="nxapi">Cisco NX-OS (NX-API)</option>
+        <option value="ios_ssh">Cisco Catalyst (IOS / IOS-XE, SSH)</option>
+        <option value="netgear_ssh">Netgear M4xxx / AV Line (SSH)</option>
+        <option value="ros_rest">MikroTik RouterOS (REST, v7)</option>
+        <option value="snmp">SNMP générique (toutes marques, lecture seule)</option>
+        <option value="swos">MikroTik SwOS (lecture seule)</option>
+        <option value="sim">Simulé (démo, sans matériel)</option>
+      </select>
+      <label for="f-site">N° de site <span class="muted">(2ᵉ octet : 10.&lt;site&gt;.vlan.x)</span></label>
+      <input type="number" id="f-site" placeholder="ex. 12" min="0" max="255">
+      <label for="f-slot">Slot VSM <span class="muted">(bloc pilotable ; vide = non pilotable)</span></label>
+      <select id="f-slot"><option value="">— (non assigné)</option></select>
+      <label for="f-swp08">Code SW-P-08 <span class="muted">(nom court au contrôleur — proposé d'après le nom, ajustable)</span></label>
+      <input type="text" id="f-swp08" maxlength="5" placeholder="proposé pendant la saisie" style="text-transform:uppercase;width:120px">
+      <label for="f-2110" data-i18n="plugin.switch_ports.is_2110_label">Switch 2110</label>
+      <label class="f-chk"><input type="checkbox" class="ios-toggle" id="f-2110">
+        <span data-i18n="plugin.switch_ports.is_2110_hint">porte des flux ST 2110</span></label>
+      <label class="f-conn" for="f-host">Hôte / IP</label><input class="f-conn" type="text" id="f-host" placeholder="ex. 10.0.0.10">
+      <label class="f-conn" for="f-scheme">Schéma · Port</label>
+      <span class="f-conn f-inline">
+        <select id="f-scheme"><option>https</option><option>http</option><option>ssh</option><option>snmp</option></select>
+        <input type="number" id="f-port" placeholder="443 par défaut" style="width:110px">
+        <label class="f-chk"><input type="checkbox" class="ios-toggle" id="f-verify"> Vérifier TLS</label>
+      </span>
+      <label class="f-conn" for="f-user">Identifiant</label><input class="f-conn" type="text" id="f-user" autocomplete="off" placeholder="ex. admin — à saisir">
+      <label class="f-conn" for="f-pass">Mot de passe</label><input class="f-conn" type="password" id="f-pass" autocomplete="new-password" placeholder="à saisir">
+      <label class="f-conn f-ios" for="f-secret">Enable secret <span class="muted">(si différent du mot de passe)</span></label><input class="f-conn f-ios" type="password" id="f-secret" autocomplete="new-password" placeholder="vide = mot de passe du compte">
+    </div>
+    <button type="button" class="sw-form-optoggle" id="f-opt-toggle" aria-expanded="false" aria-controls="f-optional">▸ Inventaire (optionnel)</button>
+    <div class="sw-form-grid sw-form-optional" id="f-optional" hidden>
+      <label for="f-netbox-site">Site NetBox <span class="muted">(rapprochement pour le drift)</span></label>
+      <select id="f-netbox-site"><option value="">— (non rapproché)</option></select>
+      <label for="f-location">Emplacement</label><input type="text" id="f-location" placeholder="ex. Bâtiment A">
+      <label for="f-room">Salle</label><input type="text" id="f-room" placeholder="ex. Salle serveurs 1">
+      <label for="f-rack">Baie</label><input type="text" id="f-rack" placeholder="ex. Baie R12">
+      <label for="f-unit">Unité</label><input type="text" id="f-unit" placeholder="ex. U24">
+      <label for="f-desc">Description</label><input type="text" id="f-desc" placeholder="ex. rôle, notes">
+    </div>
+    <div class="sw-form-actions">
+      <button class="btn btn-green" id="f-save" type="button">Enregistrer</button>
+      <button class="btn btn-blue" id="f-save-new" type="button" title="Enregistre et garde tout pré-rempli sauf Unité et Description">Enregistrer + nouveau</button>
+      <button class="btn" id="f-cancel" type="button">Annuler</button>
+      <label class="f-conn f-snmp" for="f-snmpwrite">Écriture SNMP</label>
+      <label class="f-conn f-snmp f-chk"><input type="checkbox" class="ios-toggle" id="f-snmpwrite">
+        <span>autoriser port marche/arrêt, description et PoE — SNMPv3 chiffré exigé, rien n'est enregistré sur l'équipement</span></label>
+      <span class="sw-hint f-snmp">SNMP : lecture seule, toutes marques — ports, état, débits, table MAC, et selon l'agent VLAN, voisins LLDP et PoE. Identifiant vide = v2c (le mot de passe est la communauté, « public » par défaut) ; renseigné = v3 en SHA, et AES si un second mot de passe est donné.</span>
+      <span class="sw-hint f-ng">Netgear : gamme « fully managed » (M4250, M4300, M4350…) pilotée en SSH. Les « smart managed » (GS7xx) n'ont qu'une interface web : choisissez SNMP générique.</span>
+      <span class="sw-hint f-ios">Catalyst : pilotage par la CLI en SSH — rien à activer sur le switch. Un compte de privilège 15 évite l'enable secret.</span>
+      <span class="sw-hint f-nx" id="f-hint">NX-API : le switch doit avoir <code>feature nxapi</code> activé (sans licence).</span>
+    </div>
+  </form>
+
+  <div class="sw-tabs" id="sw-tabs" hidden></div>
+  <div class="sw-content" id="sw-content"><div class="meta">Sélectionnez ou ajoutez un switch.</div></div>
+</div>

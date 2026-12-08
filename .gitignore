@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+versions/
+.impeccable/
+
+# Version terrain : artefacts de construction et données locales (jamais versionnés —
+# `donnees/` contient des mots de passe d'administration en clair).
+standalone/build/
+standalone/dist/
+standalone/donnees/
+standalone/static_css/
